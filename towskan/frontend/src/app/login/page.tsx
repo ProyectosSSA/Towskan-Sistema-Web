@@ -22,7 +22,7 @@ export default function LoginPage() {
     try {
       const res = await authService.login(email, password);
       if (res.success) {
-        router.push("/");
+        router.push(authService.isAdmin(res.data?.user) ? "/admin" : "/");
       } else {
         setErrorMsg(res.error || "No fue posible iniciar sesión. Verifique sus credenciales.");
       }

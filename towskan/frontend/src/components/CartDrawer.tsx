@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import Link from "next/link";
 import { useCart } from "@/context/CartContext";
+import { authService } from "@/services/auth";
 import { resolveProductImage, getProductEmoji } from "@/lib/productAssets";
 import { X, Trash2, Plus, Minus, ShoppingBag, ArrowRight, Utensils, Bike, ShoppingCart } from "lucide-react";
 
@@ -31,7 +32,7 @@ export function CartDrawer() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [isCartOpen, closeCart]);
 
-  if (!isCartOpen) return null;
+  if (!isCartOpen || authService.isAdmin()) return null;
 
   return (
     <div className="fixed inset-0 z-50 overflow-hidden" role="dialog" aria-modal="true" aria-label="Carrito de compras">

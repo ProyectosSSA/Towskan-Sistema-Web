@@ -1,6 +1,8 @@
 import { supabase } from "@/lib/supabase";
 import { ApiResponse } from "./api";
 
+export const ADMIN_EMAIL = "admin@towskan.com";
+
 export interface User {
   id: number;
   nombre: string;
@@ -251,5 +253,10 @@ export const authService = {
   getToken(): string | null {
     if (typeof window === "undefined") return null;
     return localStorage.getItem("towskan_token");
+  },
+
+  isAdmin(user?: User | null): boolean {
+    const target = user !== undefined ? user : this.getStoredUser();
+    return target?.email?.toLowerCase() === ADMIN_EMAIL;
   },
 };

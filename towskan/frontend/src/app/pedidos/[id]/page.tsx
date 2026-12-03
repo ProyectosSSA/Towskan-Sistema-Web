@@ -3,7 +3,8 @@
 import { useEffect, useState, useCallback } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
-import { orderService, Order, ReceiptData, OrderStatus } from "@/services/orders";
+import { orderService, Order, ReceiptData } from "@/services/orders";
+import { authService } from "@/services/auth";
 import { resolveProductImage, getProductEmoji } from "@/lib/productAssets";
 import {
   Clock,
@@ -21,7 +22,6 @@ import {
   Printer,
   X,
   Share2,
-  SlidersHorizontal,
 } from "lucide-react";
 
 export default function OrderDetailPage() {
@@ -33,13 +33,16 @@ export default function OrderDetailPage() {
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
 
-  // Estados de Fase 4: Modal Comprobante y Simulador Cocina
+  // Estados de Fase 4: Modal Comprobante
   const [receiptModalOpen, setReceiptModalOpen] = useState(false);
   const [receiptData, setReceiptData] = useState<ReceiptData | null>(null);
   const [receiptLoading, setReceiptLoading] = useState(false);
   const [cancelling, setCancelling] = useState(false);
-  const [simulatorOpen, setSimulatorOpen] = useState(false);
-  const [updatingState, setUpdatingState] = useState(false);
+  const [isAdmin, setIsAdmin] = useState(false);
+
+  useEffect(() => {
+    setIsAdmin(authService.isAdmin());
+  }, []);
 
   const loadOrder = useCallback(async (isBackground = false) => {
     if (!orderId || isNaN(orderId)) {
@@ -134,23 +137,6 @@ export default function OrderDetailPage() {
     }
   };
 
-  // Simulador de cocina para demostraciones ADSO
-  const handleSimulateStatus = async (nuevoEstado: OrderStatus) => {
-    setUpdatingState(true);
-    try {
-      const res = await orderService.updateStatus(orderId, nuevoEstado);
-      if (res.success && res.data) {
-        setOrder(res.data);
-      } else {
-        alert(res.error || "Error al actualizar estado.");
-      }
-    } catch (err: any) {
-      alert(err.message || "Error al actualizar estado.");
-    } finally {
-      setUpdatingState(false);
-    }
-  };
-
   const steps = [
     { key: "pendiente", label: "Recibido", icon: Clock, desc: "Orden registrada" },
     { key: "preparando", label: "En Cocina", icon: ChefHat, desc: "Parrilla y ensamble" },
@@ -191,10 +177,10 @@ export default function OrderDetailPage() {
         <h2 className="text-xl font-bold text-gray-900 mb-2">Error al cargar pedido</h2>
         <p className="text-xs text-gray-500 mb-6">{errorMsg || "El pedido no fue encontrado."}</p>
         <Link
-          href="/pedidos"
+          href={isAdmin ? "/admin" : "/pedidos"}
           className="px-6 py-2.5 bg-towskan-orange-500 text-white font-bold text-xs rounded-xl"
         >
-          Volver a Mis Pedidos
+          {isAdmin ? "Volver al Panel Admin" : "Volver a Mis Pedidos"}
         </Link>
       </div>
     );
@@ -219,9 +205,9 @@ export default function OrderDetailPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           <Link
-            href="/pedidos"
+            href={isAdmin ? "/admin" : "/pedidos"}
             className="p-2.5 bg-white border border-gray-200 rounded-xl hover:bg-gray-50 transition shrink-0"
-            aria-label="Volver a Mis Pedidos"
+            aria-label={isAdmin ? "Volver al Panel Admin" : "Volver a Mis Pedidos"}
           >
             <ArrowLeft className="w-4 h-4 text-gray-600" />
           </Link>
@@ -238,17 +224,19 @@ export default function OrderDetailPage() {
           </div>
         </div>
 
-        {/* Acciones de Fase 4 */}
+        {/* Acciones */}
         <div className="flex flex-wrap items-center gap-2">
-          <a
-            href={waUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="px-3.5 py-2.5 sm:py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl transition flex items-center gap-1.5 shadow-sm"
-          >
-            <Share2 className="w-3.5 h-3.5" />
-            <span>WhatsApp Cocina</span>
-          </a>
+          {!isAdmin && (
+            <a
+              href={waUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="px-3.5 py-2.5 sm:py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl transition flex items-center gap-1.5 shadow-sm"
+            >
+              <Share2 className="w-3.5 h-3.5" />
+              <span>WhatsApp Cocina</span>
+            </a>
+          )}
 
           <button
             onClick={handleOpenReceipt}
@@ -267,53 +255,8 @@ export default function OrderDetailPage() {
           >
             <RefreshCw className={`w-4 h-4 ${refreshing ? "animate-spin" : ""}`} />
           </button>
-
-          {/* Toggle de Simulador Cocina (ADSO) */}
-          <button
-            onClick={() => setSimulatorOpen(!simulatorOpen)}
-            className="px-3 py-2.5 sm:py-2 bg-gray-100 hover:bg-gray-200 text-gray-600 text-xs font-bold rounded-xl transition flex items-center gap-1"
-            title="Panel de Demostración ADSO"
-          >
-            <SlidersHorizontal className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">Simulador</span>
-          </button>
         </div>
       </div>
-
-      {/* Panel Simulador de Cocina (Solo para evaluación y demo ADSO) */}
-      {simulatorOpen && (
-        <div className="p-4 bg-orange-50/80 border border-towskan-orange-200 rounded-2xl text-xs space-y-3">
-          <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-1">
-            <span className="font-black text-towskan-orange-700 uppercase tracking-wider text-[11px]">
-              🛠️ Panel de Demostración ADSO (Control de Cocina / Despacho)
-            </span>
-            <span className="text-[10px] text-gray-500">Permite simular el avance de la orden en tiempo real</span>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            <button
-              disabled={updatingState || order.estado === "preparando"}
-              onClick={() => handleSimulateStatus("preparando")}
-              className="px-3 py-2 sm:py-1.5 bg-blue-600 text-white font-bold rounded-lg disabled:opacity-40"
-            >
-              1. Enviar a Cocina (preparando)
-            </button>
-            <button
-              disabled={updatingState || order.estado === "en camino"}
-              onClick={() => handleSimulateStatus("en camino")}
-              className="px-3 py-2 sm:py-1.5 bg-purple-600 text-white font-bold rounded-lg disabled:opacity-40"
-            >
-              2. Despachar a Domicilio (en camino)
-            </button>
-            <button
-              disabled={updatingState || order.estado === "entregado"}
-              onClick={() => handleSimulateStatus("entregado")}
-              className="px-3 py-2 sm:py-1.5 bg-emerald-600 text-white font-bold rounded-lg disabled:opacity-40"
-            >
-              3. Marcar Entregado (entregado)
-            </button>
-          </div>
-        </div>
-      )}
 
       {/* Stepper de Progreso */}
       <div className="p-5 sm:p-8 bg-white rounded-3xl border border-gray-100 shadow-sm">
@@ -444,8 +387,8 @@ export default function OrderDetailPage() {
             </div>
           </div>
 
-          {/* Botón de Cancelación (Fase 4: Solo disponible si estado es 'pendiente') */}
-          {order.estado === "pendiente" && (
+          {/* Botón de Cancelación (Solo para clientes cuando estado es 'pendiente') */}
+          {!isAdmin && order.estado === "pendiente" && (
             <div className="pt-4 border-t border-gray-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <span className="text-[11px] text-gray-400">
                 ¿Deseas cancelar antes de entrar a cocina?

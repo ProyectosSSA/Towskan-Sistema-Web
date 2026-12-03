@@ -1,7 +1,30 @@
+"use client";
+
 import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
+import { authService } from "@/services/auth";
 import { Phone, MapPin, Clock, ShieldCheck } from "lucide-react";
 
 export function Footer() {
+  const pathname = usePathname();
+  const [isAdmin, setIsAdmin] = useState(false);
+
+  useEffect(() => {
+    setIsAdmin(authService.isAdmin());
+  }, [pathname]);
+
+  if (isAdmin || pathname?.startsWith("/admin")) {
+    return (
+      <footer className="w-full border-t border-gray-200 bg-white text-gray-400 text-[11px] py-4 px-4 sm:px-6">
+        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+          <span>© 2026 Towskan Gourmet Express · Consola Administrativa</span>
+          <span>Valledupar, Cesar · Colombia</span>
+        </div>
+      </footer>
+    );
+  }
+
   return (
     <footer className="w-full border-t border-gray-100 bg-white text-gray-600 text-xs">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 py-10 sm:py-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">

@@ -41,7 +41,7 @@ export default function HomePage() {
       {/* Hero Section alineado fielmente a los mockups de -towskan.pdf */}
       <section className="relative overflow-hidden pt-8 pb-12 sm:pt-12 sm:pb-16 lg:py-24 bg-gradient-to-b from-orange-50/50 via-white to-transparent">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12 items-center">
-          
+
           {/* Lado izquierdo: Textos y CTAs */}
           <div className="space-y-5 sm:space-y-6 text-center lg:text-left">
             <div className="inline-flex items-center gap-2 px-3 sm:px-3.5 py-1.5 rounded-full bg-towskan-orange-50 border border-towskan-orange-200 text-towskan-orange-600 text-[11px] sm:text-xs font-black uppercase tracking-wider">
@@ -98,12 +98,12 @@ export default function HomePage() {
           <div className="relative flex justify-center">
             <div className="relative w-full max-w-md bg-gradient-to-tr from-towskan-orange-500 to-orange-400 rounded-3xl p-5 sm:p-8 text-white shadow-2xl shadow-orange-500/30 overflow-hidden transform hover:scale-[1.01] transition">
               <div className="absolute -right-10 -bottom-10 w-48 h-48 bg-white/10 rounded-full blur-2xl pointer-events-none" />
-              
+
               <div className="flex justify-between items-start gap-2 mb-4">
                 <span className="px-3 py-1 bg-white/20 backdrop-blur-md rounded-full text-[11px] sm:text-xs font-black tracking-wider uppercase">
                   ⭐ Favorita de la Casa
                 </span>
-                <span className="text-2xl">🍔</span>
+                <span className="text-2xl"></span>
               </div>
 
               {/* Imagen Destacada Hero */}
@@ -221,72 +221,71 @@ export default function HomePage() {
             {featuredProducts.map((prod) => {
               const imgSrc = resolveProductImage(prod.imagen, prod.nombre);
               return (
-              <div
-                key={prod.id}
-                className="p-5 sm:p-6 rounded-3xl bg-white border border-gray-100 shadow-sm hover:shadow-xl hover:border-orange-200 transition flex flex-col justify-between group"
-              >
-                <div>
-                  {/* Ilustración / Imagen del Producto */}
-                  <div className="w-full h-40 sm:h-44 rounded-2xl bg-towskan-cream-50 flex items-center justify-center overflow-hidden mb-4 group-hover:scale-105 transition relative">
-                    {imgSrc ? (
-                      <img
-                        src={imgSrc}
-                        alt={prod.nombre}
-                        className="w-full h-full object-cover transition duration-300"
-                        onError={(e) => {
-                          e.currentTarget.style.display = "none";
-                          const fallback = e.currentTarget.nextElementSibling as HTMLElement;
-                          if (fallback) fallback.style.display = "flex";
-                        }}
-                      />
-                    ) : null}
-                    <span
-                      className="text-5xl flex items-center justify-center w-full h-full"
-                      style={{ display: imgSrc ? "none" : "flex" }}
-                    >
-                      {getProductEmoji(prod.nombre)}
-                    </span>
+                <div
+                  key={prod.id}
+                  className="p-5 sm:p-6 rounded-3xl bg-white border border-gray-100 shadow-sm hover:shadow-xl hover:border-orange-200 transition flex flex-col justify-between group"
+                >
+                  <div>
+                    {/* Ilustración / Imagen del Producto */}
+                    <div className="w-full h-40 sm:h-44 rounded-2xl bg-towskan-cream-50 flex items-center justify-center overflow-hidden mb-4 group-hover:scale-105 transition relative">
+                      {imgSrc ? (
+                        <img
+                          src={imgSrc}
+                          alt={prod.nombre}
+                          className="w-full h-full object-cover transition duration-300"
+                          onError={(e) => {
+                            e.currentTarget.style.display = "none";
+                            const fallback = e.currentTarget.nextElementSibling as HTMLElement;
+                            if (fallback) fallback.style.display = "flex";
+                          }}
+                        />
+                      ) : null}
+                      <span
+                        className="text-5xl flex items-center justify-center w-full h-full"
+                        style={{ display: imgSrc ? "none" : "flex" }}
+                      >
+                        {getProductEmoji(prod.nombre)}
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between gap-2 mb-1">
+                      <span className="text-[11px] font-bold text-towskan-orange-600 uppercase tracking-wider">
+                        {prod.categoria_nombre || "Gourmet"}
+                      </span>
+                      <span className="text-[11px] font-semibold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full shrink-0">
+                        Disponible
+                      </span>
+                    </div>
+                    <h3 className="text-base font-black text-gray-900 mb-2">{prod.nombre}</h3>
+                    <p className="text-xs text-gray-500 line-clamp-2 leading-relaxed mb-4">
+                      {prod.descripcion}
+                    </p>
                   </div>
-                  <div className="flex items-center justify-between gap-2 mb-1">
-                    <span className="text-[11px] font-bold text-towskan-orange-600 uppercase tracking-wider">
-                      {prod.categoria_nombre || "Gourmet"}
-                    </span>
-                    <span className="text-[11px] font-semibold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full shrink-0">
-                      Disponible
-                    </span>
-                  </div>
-                  <h3 className="text-base font-black text-gray-900 mb-2">{prod.nombre}</h3>
-                  <p className="text-xs text-gray-500 line-clamp-2 leading-relaxed mb-4">
-                    {prod.descripcion}
-                  </p>
-                </div>
 
-                <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-gray-100">
-                  <span className="text-base font-black text-gray-900">
-                    ${(prod.precio ?? 0).toLocaleString("es-CO")} COP
-                  </span>
-                  <button
-                    onClick={() => handleQuickAdd(prod)}
-                    className={`px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-sm ${
-                      addedId === prod.id
-                        ? "bg-emerald-600 text-white"
-                        : "bg-towskan-orange-500 hover:bg-towskan-orange-600 text-white"
-                    }`}
-                  >
-                    {addedId === prod.id ? (
-                      <>
-                        <Check className="w-3.5 h-3.5" />
-                        <span>¡Agregado!</span>
-                      </>
-                    ) : (
-                      <>
-                        <Plus className="w-3.5 h-3.5" />
-                        <span>Agregar</span>
-                      </>
-                    )}
-                  </button>
+                  <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-gray-100">
+                    <span className="text-base font-black text-gray-900">
+                      ${(prod.precio ?? 0).toLocaleString("es-CO")} COP
+                    </span>
+                    <button
+                      onClick={() => handleQuickAdd(prod)}
+                      className={`px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-sm ${addedId === prod.id
+                          ? "bg-emerald-600 text-white"
+                          : "bg-towskan-orange-500 hover:bg-towskan-orange-600 text-white"
+                        }`}
+                    >
+                      {addedId === prod.id ? (
+                        <>
+                          <Check className="w-3.5 h-3.5" />
+                          <span>¡Agregado!</span>
+                        </>
+                      ) : (
+                        <>
+                          <Plus className="w-3.5 h-3.5" />
+                          <span>Agregar</span>
+                        </>
+                      )}
+                    </button>
+                  </div>
                 </div>
-              </div>
               );
             })}
           </div>

@@ -37,10 +37,11 @@ export const adminService = {
    */
   async getAdminStats(): Promise<ApiResponse<AdminStats>> {
     try {
-      // 1. Todos los pedidos con pagos
+      // 1. Todos los pedidos con pagos (orden cronológico para gráfica diaria)
       const { data: orders, error: ordersErr } = await supabase
         .from("pedidos")
-        .select("id, total, estado, tipo_entrega, fecha_pedido, pagos(metodo, estado)");
+        .select("id, total, estado, tipo_entrega, fecha_pedido, pagos(metodo, estado)")
+        .order("fecha_pedido", { ascending: true });
 
       if (ordersErr) return { success: false, error: ordersErr.message };
 
